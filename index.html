@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Craft Plicuri</title>
+<style>
+:root {
+    --bg-main: #121214;
+    --bg-card: #1c1c21;
+    --bg-input: #27272f;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --border: #2e2e38;
+    --gold: #fbbf24;
+}
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+}
+
+body { 
+    background: var(--bg-main); 
+    color: var(--text-main); 
+    min-height: 100vh; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    padding: 20px; 
+}
+
+.container { 
+    width: 100%; 
+    max-width: 550px; 
+    background: var(--bg-card); 
+    border: 1px solid var(--border); 
+    border-radius: 16px; 
+    padding: 24px; 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); 
+}
+
+h1 { 
+    text-align: center; 
+    font-size: 22px; 
+    margin-bottom: 20px; 
+    color: var(--text-main); 
+}
+
+.form-group { 
+    margin-bottom: 16px; 
+}
+
+label { 
+    display: block; 
+    font-size: 14px; 
+    color: var(--text-muted); 
+    margin-bottom: 6px; 
+    font-weight: 500; 
+}
+
+select, input { 
+    width: 100%; 
+    padding: 12px 14px; 
+    background: var(--bg-input); 
+    border: 1px solid var(--border); 
+    border-radius: 8px; 
+    color: var(--text-main); 
+    font-size: 16px; 
+    outline: none; 
+}
+
+select:focus, input:focus { 
+    border-color: var(--accent); 
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); 
+}
+
+input::placeholder { 
+    color: rgba(255, 255, 255, 0.25); 
+}
+
+.result-card { 
+    margin-top: 24px; 
+    background: rgba(0, 0, 0, 0.2); 
+    border: 1px solid var(--border); 
+    border-radius: 12px; 
+    padding: 18px; 
+    display: none; 
+}
+
+.result-card.active { 
+    display: block; 
+}
+
+.result-title { 
+    font-size: 15px; 
+    font-weight: 600; 
+    color: var(--accent); 
+    margin-bottom: 12px; 
+    border-bottom: 1px solid var(--border); 
+    padding-bottom: 8px; 
+}
+
+.item-row { 
+    display: flex; 
+    justify-content: space-between; 
+    font-size: 14px; 
+    margin-bottom: 8px; 
+    color: var(--text-muted); 
+}
+
+.item-row span:last-child { 
+    color: var(--text-main); 
+    font-weight: 500; 
+}
+
+.total-section { 
+    margin-top: 14px; 
+    padding-top: 12px; 
+    border-top: 1px dashed var(--border); 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+
+.total-label { 
+    font-size: 15px; 
+    font-weight: 600; 
+}
+
+.total-value { 
+    font-size: 18px; 
+    font-weight: bold; 
+    color: var(--gold); 
+}
+
+.btn-secondary { 
+    width: 100%; 
+    padding: 12px; 
+    border: none; 
+    border-radius: 8px; 
+    font-size: 16px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    background: #374151; 
+    color: var(--text-main); 
+    transition: background 0.2s; 
+}
+
+.btn-secondary:hover { 
+    background: #4b5563; 
+}
+
+.toast { 
+    position: fixed; 
+    bottom: 20px; 
+    left: 50%; 
+    transform: translateX(-50%) translateY(100px); 
+    background: #10b981; 
+    color: white; 
+    padding: 10px 20px; 
+    border-radius: 8px; 
+    font-weight: 500; 
+    transition: transform 0.3s ease; 
+    z-index: 1000; 
+}
+
+.toast.show { 
+    transform: translateX(-50%) translateY(0); 
+} 
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculator Craft Plicuri</h1>
+
+    <div class="form-group">
+        <label for="resourceSelect">Selectează resursa de intrare:</label>
+        <select id="resourceSelect" onchange="clearInput()">
+            <option value="frunze">Frunze</option>
+            <option value="tavi">Tăvi</option>
+            <option value="ape">Ape (Sticle)</option>
+            <option value="brichete">Brichete</option>
+            <option value="plicuri_goale">Plicuri Goale</option>
+            <option value="plicuri_facute">Plicuri Făcute</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="quantityInput">Introdu cantitatea:</label>
+        <input type="number" id="quantityInput" placeholder="Introdu cantitate..." min="1" oninput="calculate()">
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <div class="result-title">Necesar Materiale & Rezultate</div>
+        <div id="resultsList"></div>
+        
+        <div class="total-section" style="border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px;">
+            <span class="total-label" style="color: var(--accent);">Plicuri Făcute:</span>
+            <span class="total-value" id="plicuriFacuteVal" style="color: var(--accent);">0 buc</span>
+        </div>
+
+        <div class="total-section">
+            <span class="total-label">Total Greutate:</span>
+            <span class="total-value" id="totalKgVal">0.0 KG</span>
+        </div>
+        <div class="total-section" style="border-top: none; margin-top: 4px; padding-top: 0;">
+            <span class="total-label" style="color: var(--gold);">Profit Estimat:</span>
+            <span class="total-value" id="profitVal">0 $</span>
+        </div>
+
+        <button class="btn-secondary" style="margin-top: 15px; background: #2b2b36;" onclick="copyResults()">Copiază rezultatul</button>
+    </div>
+</div>
+
+<div id="toast" class="toast">Rezultat copiat în clipboard!</div>
+
+<script>
+const PRICE_PER_ENVELOPE = 13600;
+
+function clearInput() {
+    document.getElementById('quantityInput').value = '';
+    document.getElementById('resultCard').classList.remove('active');
+}
+
+function calculate() {
+    const resource = document.getElementById('resourceSelect').value;
+    const qtyVal = document.getElementById('quantityInput').value;
+    const resultCard = document.getElementById('resultCard');
+
+    if (qtyVal === '' || isNaN(qtyVal) || parseFloat(qtyVal) <= 0) {
+        resultCard.classList.remove('active');
+        return;
+    }
+
+    const qty = parseFloat(qtyVal);
+    let factor = 0;
+
+    // Relația de bază: 1000 frunze = 50 tavi = 50 ape = 50 brichete = 100 plicuri goale = 100 plicuri făcute
+    if (resource === 'frunze') {
+        factor = qty / 1000;
+    } else if (resource === 'tavi') {
+        factor = qty / 50;
+    } else if (resource === 'ape') {
+        factor = qty / 50;
+    } else if (resource === 'brichete') {
+        factor = qty / 50;
+    } else if (resource === 'plicuri_goale') {
+        factor = qty / 100; // 100 plicuri goale corespund la factor 1 (la fel ca plicurile făcute)
+    } else if (resource === 'plicuri_facute') {
+        factor = qty / 100;
+    }
+
+    const totalFrunze = factor * 1000;
+    const totalTavi = factor * 50;
+    const totalApe = factor * 50;
+    const totalBrichete = factor * 50;
+    const totalPlicuriGoale = factor * 100; // 1000 frunze = 100 plicuri goale
+    const plicuriFacute = factor * 100;
+
+    // Gramaje:
+    // 1000 frunze = 40 kg (0.04 kg/buc)
+    // 50 tavi = 15 kg (0.3 kg/buc)
+    // 50 ape = 20 kg (0.4 kg/buc)
+    // 50 brichete = 10 kg (0.2 kg/buc)
+    // 100 plicuri goale = 3 kg (0.03 kg/buc)
+    const kgFrunze = totalFrunze * 0.04;
+    const kgTavi = totalTavi * 0.3;
+    const kgApe = totalApe * 0.4;
+    const kgBrichete = totalBrichete * 0.2;
+    const kgPlicuriGoale = totalPlicuriGoale * 0.03;
+
+    const totalKg = kgFrunze + kgTavi + kgApe + kgBrichete + kgPlicuriGoale;
+    const profit = Math.round(plicuriFacute) * PRICE_PER_ENVELOPE;
+
+    const formatNr = (nr) => nr % 1 !== 0 ? nr.toFixed(1) : Math.round(nr);
+
+    let html = `
+        <div class="item-row"><span>Frunze:</span> <span>${formatNr(totalFrunze)} buc (${kgFrunze.toFixed(1)} KG)</span></div>
+        <div class="item-row"><span>Tăvi:</span> <span>${formatNr(totalTavi)} buc (${kgTavi.toFixed(1)} KG)</span></div>
+        <div class="item-row"><span>Ape (Sticle):</span> <span>${formatNr(totalApe)} buc (${kgApe.toFixed(1)} KG)</span></div>
+        <div class="item-row"><span>Brichete:</span> <span>${formatNr(totalBrichete)} buc (${kgBrichete.toFixed(1)} KG)</span></div>
+        <div class="item-row"><span>Plicuri Goale:</span> <span>${formatNr(totalPlicuriGoale)} buc (${kgPlicuriGoale.toFixed(1)} KG)</span></div>
+    `;
+
+    document.getElementById('resultsList').innerHTML = html;
+    document.getElementById('plicuriFacuteVal').innerText = Math.round(plicuriFacute) + " buc";
+    document.getElementById('totalKgVal').innerText = totalKg.toFixed(1) + " KG";
+    document.getElementById('profitVal').innerText = profit.toLocaleString("ro-RO") + " $";
+    
+    resultCard.classList.add('active');
+}
+
+function copyResults() {
+    const listItems = document.querySelectorAll('.item-row');
+    let textToCopy = "REZULTAT CALCULATOR PLICURI\n===\n";
+    
+    listItems.forEach(item => {
+        textToCopy += item.innerText.replace('\n', ' ') + "\n";
+    });
+
+    textToCopy += "---------------------------\n";
+    textToCopy += "Plicuri Făcute: " + document.getElementById('plicuriFacuteVal').innerText + "\n";
+    textToCopy += document.getElementById('totalKgVal').parentElement.innerText.replace('\n', ' ') + "\n";
+    textToCopy += document.getElementById('profitVal').parentElement.innerText.replace('\n', ' ');
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => { toast.classList.remove('show'); }, 2000);
+    });
+}
+</script>
+
+</body>
+</html>
